@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Randomiser App</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 40px;
+        max-width: 700px;
+    }
+    textarea {
+        width: 100%;
+        height: 120px;
+        margin-bottom: 15px;
+    }
+    button {
+        padding: 10px 15px;
+        margin-right: 10px;
+        margin-top: 10px;
+    }
+    .output {
+        background: #f3f3f3;
+        padding: 15px;
+        margin-top: 20px;
+        white-space: pre-wrap;
+    }
+</style>
+</head>
+<body>
+
+<h2>Student Randomiser Application</h2>
+
+<label>Enter students (one per line):</label>
+<textarea id="studentList"></textarea>
+
+<br>
+
+<button onclick="randomiseList()">Randomise List</button>
+<button onclick="createGroups()">Create Groups</button>
+<button onclick="pickStudent()">Pick Random Student</button>
+
+<br><br>
+
+<label>Group size:</label>
+<input type="number" id="groupSize" min="1" value="2">
+
+<div class="output" id="output"></div>
+
+<script>
+function getStudents() {
+    const text = document.getElementById("studentList").value.trim();
+    if (!text) return [];
+    return text.split(/\n+/).map(s => s.trim()).filter(s => s.length > 0);
+}
+
+function shuffle(array) {
+    // Fisher–Yates Shuffle
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function randomiseList() {
+    let students = getStudents();
+    if (students.length === 0) return alert("No students found!");
+
+    students = shuffle(students);
+    document.getElementById("output").textContent = 
+        "Randomised List:\n\n" + students.join("\n");
+}
+
+function createGroups() {
+    let students = getStudents();
+    const size = parseInt(document.getElementById("groupSize").value);
+
+    if (students.length === 0) return alert("No students found!");
+    if (size < 1) return alert("Group size must be at least 1");
+
+    shuffle(students);
+
+    let result = "Groups:\n\n";
+    for (let i = 0; i < students.length; i += size) {
+        const group = students.slice(i, i + size);
+        result += `Group ${Math.floor(i/size)+1}: ${group.join(", ")}\n`;
+    }
+
+    document.getElementById("output").textContent = result;
+}
+
+function pickStudent() {
+    let students = getStudents();
+    if (students.length === 0) return alert("No students found!");
+
+    const chosen = students[Math.floor(Math.random() * students.length)];
+
+    document.getElementById("output").textContent = 
+        "Randomly Selected Student:\n\n" + chosen;
+}
+</script>
+
+</body>
+</html>
